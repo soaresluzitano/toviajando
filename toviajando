@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viaje com o Ádamo - Sistema de Reservas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --gray: #95a5a6;
+            --light-gray: #f5f5f5;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            color: var(--secondary);
+        }
+        
+        .tabs {
+            display: flex;
+            background: var(--light);
+            border-bottom: 2px solid var(--secondary);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab:hover {
+            background: rgba(52, 152, 219, 0.1);
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--secondary);
+            color: var(--secondary);
+            font-weight: 600;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 25px;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            color: var(--secondary);
+        }
+        
+        .bus-layout {
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+        
+        .bus-front {
+            text-align: center;
+            padding: 10px;
+            background: var(--primary);
+            color: white;
+            border-radius: 10px 10px 0 0;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .seat-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .aisle {
+            width: 30px;
+            text-align: center;
+            color: var(--gray);
+            font-weight: bold;
+        }
+        
+        .seat {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+        
+        .seat.available {
+            background: white;
+            border: 2px solid var(--success);
+            color: var(--dark);
+        }
+        
+        .seat.available:hover {
+            transform: scale(1.1);
+            background: var(--success);
+            color: white;
+        }
+        
+        .seat.selected {
+            background: var(--secondary);
+            color: white;
+            border: 2px solid var(--secondary);
+        }
+        
+        .seat.blocked {
+            background: var(--gray);
+            color: white;
+            border: 2px solid var(--gray);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .selection-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            margin-top: 20px;
+        }
+        
+        .selection-info {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: var(--light-gray);
+            border-radius: 8px;
+        }
+        
+        .selection-info p {
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .price {
+            font-weight: 600;
+            color: var(--secondary);
+            font-size: 1.2em;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .admin-panel {
+            background: var(--light-gray);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .password-prompt {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        input {
+            padding: 12px 15px;
+            border: 2px solid var(--light);
+            border-radius: 8px;
+            width: 100%;
+            font-family: 'Poppins', sans-serif;
+            transition: var(--transition);
+        }
+        
+        input:focus {
+            border-color: var(--secondary);
+            outline: none;
+        }
+        
+        .error {
+            color: var(--danger);
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+        
+        .admin-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .seat-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--gray);
+            transition: var(--transition);
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--success);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .blocked-seats-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+        
+        .blocked-seats-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .blocked-seat-item {
+            padding: 10px;
+            background: var(--light);
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .no-blocked {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .modal h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .modal p {
+            margin-bottom: 20px;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .btn-cancel {
+            background: var(--gray);
+            color: white;
+        }
+        
+        .btn-cancel:hover {
+            background: #7f8c8d;
+        }
+        
+        .btn-confirm {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-confirm:hover {
+            background: #27ae60;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9em;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .admin-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .legend {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9em;
+        }
+        
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+        
+        .available-legend {
+            background: var(--success);
+        }
+        
+        .selected-legend {
+            background: var(--secondary);
+        }
+        
+        .blocked-legend {
+            background: var(--gray);
+        }
+        
+        .seats-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-bus"></i>
+                <span>Viaje com o Ádamo</span>
+            </div>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('user-tab')">
+                <i class="fas fa-chair"></i> Reservas
+            </div>
+            <div class="tab" onclick="switchTab('admin-tab')">
+                <i class="fas fa-cog"></i> Administrativo
+            </div>
+            <div class="tab" onclick="switchTab('blocked-tab')">
+                <i class="fas fa-ban"></i> Bloqueados
+            </div>
+        </div>
+        
+        <div id="user-tab" class="tab-content active">
+            <h2><i class="fas fa-map-marker-alt"></i> Selecione seus assentos</h2>
+            
+            <div class="bus-layout">
+                <div class="bus-front">
+                    <i class="fas fa-bus"></i> Frente do Ônibus
+                </div>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color available-legend"></div>
+                        <span>Disponível</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color selected-legend"></div>
+                        <span>Selecionado</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color blocked-legend"></div>
+                        <span>Bloqueado</span>
+                    </div>
+                </div>
+                
+                <div id="seats-container" class="seats-container">
+                    <!-- Assentos serão renderizados aqui -->
+                </div>
+            </div>
+            
+            <div class="selection-panel">
+                <div class="selection-info">
+                    <p>Assentos selecionados: <strong id="selected-seats-list">Nenhum</strong></p>
+                    <p>Valor total: <span class="price" id="price-info">R$ 0,00</span></p>
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="whatsapp-btn" class="btn btn-primary" disabled>
+                        <i class="fab fa-whatsapp"></i> Reservar via WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="admin-tab" class="tab-content">
+            <h2><i class="fas fa-cog"></i> Painel Administrativo</h2>
+            
+            <div id="password-prompt" class="password-prompt">
+                <h3><i class="fas fa-lock"></i> Acesso Restrito</h3>
+                <p>Digite a senha de administrador para continuar:</p>
+                <div class="input-group">
+                    <input type="password" id="admin-password" placeholder="Senha">
+                    <div id="password-error" class="error"></div>
+                </div>
+                <button class="btn btn-primary" onclick="checkPassword()">
+                    <i class="fas fa-unlock"></i> Acessar
+                </button>
+            </div>
+            
+            <div id="admin-panel" class="admin-panel" style="display: none;">
+                <h3><i class="fas fa-chair"></i> Controle de Assentos</h3>
+                <p>Use os interruptores para bloquear/liberar assentos:</p>
+                
+                <div id="admin-controls" class="admin-controls">
+                    <!-- Controles administrativos serão renderizados aqui -->
+                </div>
+            </div>
+        </div>
+        
+        <div id="blocked-tab" class="tab-content">
+            <h2><i class="fas fa-ban"></i> Assentos Bloqueados</h2>
+            
+            <div class="blocked-seats-container">
+                <p>Lista de assentos atualmente bloqueados:</p>
+                
+                <div id="blocked-seats-list" class="blocked-seats-list">
+                    <!-- Lista de assentos bloqueados será renderizada aqui -->
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Viaje com o Ádamo &copy; 2023 - Sistema de Reservas</p>
+        </footer>
+    </div>
+    
+    <div id="confirmation-modal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-lock"></i> Confirmar Bloqueio</h3>
+            <p>Tem certeza que deseja bloquear os assentos <strong id="modal-seats"></strong>?</p>
+            <div class="modal-buttons">
+                <button class="btn btn-cancel" onclick="closeModal()">Cancelar</button>
+                <button class="btn btn-confirm" onclick="confirmBlockSeats()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados dos assentos
+        const totalSeats = 44;
+        const seatPrice = 90; // Valor por assento
+        let blockedSeats = JSON.parse(localStorage.getItem('blockedSeats')) || [];
+        let selectedSeats = [];
+        let isAdminAuthenticated = false;
+        
+        // Elementos DOM
+        const seatsContainer = document.getElementById('seats-container');
+        const selectedSeatsList = document.getElementById('selected-seats-list');
+        const priceInfo = document.getElementById('price-info');
+        const whatsappBtn = document.getElementById('whatsapp-btn');
+        const adminControls = document.getElementById('admin-controls');
+        const passwordPrompt = document.getElementById('password-prompt');
+        const adminPanel = document.getElementById('admin-panel');
+        const adminPasswordInput = document.getElementById('admin-password');
+        const passwordError = document.getElementById('password-error');
+        const confirmationModal = document.getElementById('confirmation-modal');
+        const modalSeats = document.getElementById('modal-seats');
+        const blockedSeatsList = document.getElementById('blocked-seats-list');
+        
+        // Inicializar a interface
+        function initializeApp() {
+            renderSeats();
+            updateSelectedSeatsList();
+            renderBlockedSeatsList();
+            setupEventListeners();
+        }
+        
+        // Renderizar os assentos
+        function renderSeats() {
+            seatsContainer.innerHTML = '';
+            let seatNumber = 1;
+            
+            for (let row = 0; row < totalSeats / 4; row++) {
+                const seatRow = document.createElement('div');
+                seatRow.className = 'seat-row';
+                
+                // Assentos do lado esquerdo
+                for (let i = 0; i < 2; i++) {
+                    const seatId = seatNumber.toString().padStart(2, '0');
+                    seatRow.appendChild(createSeatElement(seatId));
+                    seatNumber++;
+                }
+                
+                // Corredor
+                const aisle = document.createElement('div');
+                aisle.className = 'aisle';
+                aisle.innerHTML = '•';
+                seatRow.appendChild(aisle);
+                
+                // Assentos do lado direito
+                for (let i = 0; i < 2; i++) {
+                    const seatId = seatNumber.toString().padStart(2, '0');
+                    seatRow.appendChild(createSeatElement(seatId));
+                    seatNumber++;
+                }
+                
+                seatsContainer.appendChild(seatRow);
+            }
+        }
+        
+        // Criar elemento de assento
+        function createSeatElement(seatId) {
+            const seat = document.createElement('div');
+            
+            // Verificar se o assento está bloqueado
+            const isBlocked = blockedSeats.includes(seatId);
+            const isSelected = selectedSeats.includes(seatId);
+            
+            seat.className = 'seat ' + (isBlocked ? 'blocked' : (isSelected ? 'selected' : 'available'));
+            seat.textContent = seatId;
+            seat.dataset.seat = seatId;
+            
+            // Adicionar aria-label para acessibilidade
+            seat.setAttribute('aria-label', `Assento ${seatId}, ${isBlocked ? 'bloqueado' : (isSelected ? 'selecionado' : 'disponível')}`);
+            
+            if (!isBlocked) {
+                seat.addEventListener('click', () => toggleSeat(seatId));
+                seat.setAttribute('role', 'button');
+                seat.setAttribute('tabindex', '0');
+                
+                // Permitir seleção com a tecla Enter
+                seat.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        toggleSeat(seatId);
+                    }
+                });
+            } else {
+                seat.setAttribute('aria-disabled', 'true');
+            }
+            
+            return seat;
+        }
+        
+        // Alternar seleção de assento
+        function toggleSeat(seatId) {
+            if (blockedSeats.includes(seatId)) return;
+            
+            const index = selectedSeats.indexOf(seatId);
+            
+            if (index === -1) {
+                selectedSeats.push(seatId);
+            } else {
+                selectedSeats.splice(index, 1);
+            }
+            
+            renderSeats();
+            updateSelectedSeatsList();
+            
+            // Habilitar ou desabilitar os botões
+            whatsappBtn.disabled = selectedSeats.length === 0;
+        }
+        
+        // Atualizar a lista de assentos selecionados
+        function updateSelectedSeatsList() {
+            const totalPrice = selectedSeats.length * seatPrice;
+            selectedSeatsList.textContent = selectedSeats.length > 0 ? selectedSeats.join(', ') : 'Nenhum';
+            priceInfo.textContent = `R$ ${totalPrice.toFixed(2)}`;
+        }
+        
+        // Renderizar lista de assentos bloqueados
+        function renderBlockedSeatsList() {
+            blockedSeatsList.innerHTML = '';
+            
+            if (blockedSeats.length === 0) {
+                const noBlocked = document.createElement('div');
+                noBlocked.className = 'no-blocked';
+                noBlocked.innerHTML = '<i class="fas fa-check-circle"></i> Nenhum assento bloqueado no momento.';
+                blockedSeatsList.appendChild(noBlocked);
+                return;
+            }
+            
+            // Ordenar assentos numericamente
+            const sortedBlockedSeats = [...blockedSeats].sort((a, b) => parseInt(a) - parseInt(b));
+            
+            sortedBlockedSeats.forEach(seatId => {
+                const seatItem = document.createElement('div');
+                seatItem.className = 'blocked-seat-item';
+                seatItem.innerHTML = `<i class="fas fa-chair"></i> ${seatId}`;
+                blockedSeatsList.appendChild(seatItem);
+            });
+        }
+        
+        // Renderizar controles administrativos
+        function renderAdminControls() {
+            adminControls.innerHTML = '';
+            
+            for (let i = 1; i <= totalSeats; i++) {
+                const seatId = i.toString().padStart(2, '0');
+                const isBlocked = blockedSeats.includes(seatId);
+                
+                const toggle = document.createElement('div');
+                toggle.className = 'seat-toggle';
+                
+                const label = document.createElement('span');
+                label.textContent = `Assento ${seatId}`;
+                
+                const switchContainer = document.createElement('label');
+                switchContainer.className = 'switch';
+                
+                const input = document.createElement('input');
+                input.type = 'checkbox';
+                input.checked = !isBlocked;
+                input.dataset.seat = seatId;
+                input.id = `seat-${seatId}`;
+                
+                const slider = document.createElement('span');
+                slider.className = 'slider';
+                
+                switchContainer.appendChild(input);
+                switchContainer.appendChild(slider);
+                
+                toggle.appendChild(label);
+                toggle.appendChild(switchContainer);
+                
+                adminControls.appendChild(toggle);
+                
+                // Adicionar event listener
+                input.addEventListener('change', (e) => {
+                    toggleSeatAvailability(seatId, e.target.checked);
+                });
+            }
+        }
+        
+        // Alternar disponibilidade do assento
+        function toggleSeatAvailability(seatId, available) {
+            if (available) {
+                // Remover da lista de bloqueados
+                const index = blockedSeats.indexOf(seatId);
+                if (index !== -1) {
+                    blockedSeats.splice(index, 1);
+                }
+            } else {
+                // Adicionar à lista de bloqueados
+                if (!blockedSeats.includes(seatId)) {
+                    blockedSeats.push(seatId);
+                }
+                
+                // Remover da lista de selecionados, se estiver selecionado
+                const selectedIndex = selectedSeats.indexOf(seatId);
+                if (selectedIndex !== -1) {
+                    selectedSeats.splice(selectedIndex, 1);
+                    updateSelectedSeatsList();
+                    whatsappBtn.disabled = selectedSeats.length === 0;
+                }
+            }
+            
+            // Salvar no localStorage
+            localStorage.setItem('blockedSeats', JSON.stringify(blockedSeats));
+            
+            // Atualizar a exibição
+            renderSeats();
+            renderBlockedSeatsList();
+        }
+        
+        // Verificar senha de administrador
+        function checkPassword() {
+            const password = adminPasswordInput.value;
+            
+            if (password === "Nicolas1") {
+                isAdminAuthenticated = true;
+                passwordPrompt.style.display = 'none';
+                adminPanel.style.display = 'block';
+                renderAdminControls();
+            } else {
+                passwordError.textContent = "Senha incorreta. Tente novamente.";
+                adminPasswordInput.value = '';
+                // Adicionar animação de erro
+                adminPasswordInput.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    adminPasswordInput.style.animation = '';
+                }, 500);
+            }
+        }
+        
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Botão do WhatsApp
+            whatsappBtn.addEventListener('click', sendWhatsAppMessage);
+            
+            // Permitir pressionar Enter para enviar a senha
+            adminPasswordInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkPassword();
+                }
+            });
+        }
+        
+        // Enviar mensagem por WhatsApp
+        function sendWhatsAppMessage() {
+            if (selectedSeats.length === 0) return;
+            
+            const totalPrice = selectedSeats.length * seatPrice;
+            const message = `Olá! Gostaria de reservar os assentos: ${selectedSeats.join(', ')}. Total: R$ ${totalPrice.toFixed(2)}.`;
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+            
+            window.open(whatsappUrl, '_blank');
+        }
+        
+        // Fechar modal
+        function closeModal() {
+            confirmationModal.style.display = 'none';
+        }
+        
+        // Alternar entre abas
+        function switchTab(tabId) {
+            // Desativar todas as abas
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Ativar a aba selecionada
+            const tabIndex = {
+                'user-tab': 1,
+                'admin-tab': 2,
+                'blocked-tab': 3
+            }[tabId];
+            
+            document.querySelector(`.tab:nth-child(${tabIndex})`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+            
+            // Se for a aba administrativa e não estiver autenticado, mostrar prompt de senha
+            if (tabId === 'admin-tab' && !isAdminAuthenticated) {
+                passwordPrompt.style.display = 'block';
+                adminPanel.style.display = 'none';
+                adminPasswordInput.value = '';
+                passwordError.textContent = '';
+            }
+            
+            // Se for a aba de assentos bloqueados, atualizar a lista
+            if (tabId === 'blocked-tab') {
+                renderBlockedSeatsList();
+            }
+        }
+        
+        // Adicionar animação de shake para inputs com erro
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                20%, 40%, 60%, 80% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Fechar modal clicando fora dele
+        confirmationModal.addEventListener('click', (e) => {
+            if (e.target === confirmationModal) {
+                closeModal();
+            }
+        });
+        
+        // Inicializar a aplicação quando o documento estiver pronto
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+</body>
+</html>
